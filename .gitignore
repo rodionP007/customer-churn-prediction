@@ -1,15 +1,22 @@
-# Virtual environment
-.venv/
-
 # Python
+.venv/
 __pycache__/
-*.pyc
+*.py[cod]
 
 # Jupyter
 .ipynb_checkpoints/
 
-# VS Code
-.vscode/
+# CatBoost
+catboost_info/
 
-# Test data
-data/new_customers.csv
+# IDE
+.vscode/
+.idea/
+
+# Data
+data/raw/
+data/interim/
+data/processed/
+
+# Temporary files
+*.log
