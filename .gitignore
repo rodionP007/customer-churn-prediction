@@ -23,3 +23,6 @@ data/processed/
 
 # Model backups
 models_backup/
+
+# Model artifacts
+models/*.joblib
