@@ -48,6 +48,11 @@ def load_data() -> tuple[pd.DataFrame, pd.Series]:
         "Yes": 1
     })
 
+    if y.isna().any():
+        raise ValueError("Target contains missing or unexpected values.")
+    if X.isna().all().any():
+        raise ValueError("Some features contain only missing values.")
+    
     return X, y
 
 def split_data(X, y):
@@ -108,7 +113,7 @@ def select_threshold(pipeline: Pipeline, X_train: pd.DataFrame, y_train: pd.Seri
         y_train,
         cv=cv,
         method="predict_proba",
-        n_jobs=-1
+        n_jobs=1
     )[:, 1]
 
     thresholds = np.arange(10, 91) / 100
