@@ -20,3 +20,6 @@ data/processed/
 
 # Temporary files
 *.log
+
+# Model backups
+models_backup/
