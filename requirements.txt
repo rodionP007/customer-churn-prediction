@@ -8,3 +8,5 @@ joblib
 catboost
 lightgbm
 xgboost
+scipy
+statsmodels
