@@ -26,7 +26,7 @@ def predict(X: pd.DataFrame, model_bundle: dict) -> pd.DataFrame:
     pipeline = model_bundle["pipeline"]
     threshold = model_bundle["threshold"]
 
-    probabilities = pipeline.predict_proba(X)[0:, 1]
+    probabilities = pipeline.predict_proba(X)[:, 1]
     predictions = (probabilities >= threshold).astype(int)
 
     return pd.DataFrame(
