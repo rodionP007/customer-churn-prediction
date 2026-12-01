@@ -1,0 +1,23 @@
+{
+    "model_name": "CatBoost",
+    "model_params": {
+        "thread_count": 1,
+        "random_seed": 42,
+        "verbose": false,
+        "allow_writing_files": false,
+        "bagging_temperature": 1.943070361624087,
+        "depth": 3,
+        "iterations": 315,
+        "l2_leaf_reg": 0.7470605578031121,
+        "learning_rate": 0.024918939689346737,
+        "random_strength": 0.8232792657147087
+    },
+    "excluded_features": [
+        "PhoneService"
+    ],
+    "random_state": 42,
+    "cv_n_splits": 5,
+    "selection_metric": "roc_auc",
+    "cv_roc_auc": 0.850053598175468,
+    "cv_average_precision": 0.670327525816288
+}
