@@ -43,5 +43,3 @@ def build_preprocessor() -> ColumnTransformer:
             )
         ]
     )
-
-
