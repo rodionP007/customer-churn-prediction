@@ -10,3 +10,4 @@ lightgbm
 xgboost
 scipy
 statsmodels
+shap
