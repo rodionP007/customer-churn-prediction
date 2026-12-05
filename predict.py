@@ -1,57 +1,36 @@
 import sys
 import pandas as pd
-import joblib
+
+from src.predict import load_model, predict
 
 
-MODEL_PATH = "models/churn_random_forest.joblib"
+def main() -> None:
+    """Run batch prediction from a CSV file."""
 
+    if len(sys.argv) != 2:
+        print("Usage: python predict.py <input_csv>")
+        sys.exit(1)
 
-def predict(input_path):
-    bundle = joblib.load(MODEL_PATH)
-
-    model = bundle["model"]
-    threshold = bundle["threshold"]
+    input_path = sys.argv[1]
 
     df = pd.read_csv(input_path)
 
     customer_ids = df["customerID"] if "customerID" in df.columns else None
 
     X = df.drop(
-        columns=["customerID"],
+        columns=["customerID", "Churn"],
         errors="ignore"
     )
 
-    probabilities = model.predict_proba(X)[:, 1]
+    model_bundle = load_model()
 
-    predictions = (
-        probabilities >= threshold
-    ).astype(int)
-
-    result = pd.DataFrame({
-        "Churn_Probability": probabilities,
-        "Churn_Prediction": predictions
-    })
+    predictions = predict(X, model_bundle)
 
     if customer_ids is not None:
-        result.insert(
-            0,
-            "customerID",
-            customer_ids
-        )
+        predictions.insert(0, "customerID", customer_ids)
 
-    return result
+    print(predictions.head())
 
 
 if __name__ == "__main__":
-
-    if len(sys.argv) != 2:
-        print(
-            "Usage: python predict.py <input_csv>"
-        )
-        sys.exit(1)
-
-    input_path = sys.argv[1]
-
-    predictions = predict(input_path)
-
-    print(predictions.head())
+    main()

@@ -10,7 +10,7 @@ from sklearn.model_selection import (
 
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import FunctionTransformer
-from sklearn.ensemble import RandomForestClassifier
+from catboost import CatBoostClassifier
 
 from sklearn.metrics import (
     accuracy_score,
@@ -18,6 +18,7 @@ from sklearn.metrics import (
     recall_score,
     f1_score,
     roc_auc_score,
+    average_precision_score,
     confusion_matrix
 )
 
@@ -28,7 +29,11 @@ from .config import (
     ID_COLUMN,
     RANDOM_STATE,
     TEST_SIZE,
-    MODEL_PARAMS
+    MODEL_NAME,
+    MODEL_PARAMS,
+    EXCLUDED_FEATURES,
+    MODEL_FEATURE_COLUMNS,
+    CLASSIFICATION_THRESHOLD
 )
 
 from .preprocessing import (
@@ -67,7 +72,7 @@ def split_data(X, y):
     )
 
 
-def build_pipeline() -> Pipeline:
+def build_pipeline(model_params: dict, excluded_features: list[str]) -> Pipeline:
     """Build the model training pipeline."""
 
     return Pipeline(
@@ -78,14 +83,11 @@ def build_pipeline() -> Pipeline:
             ),
             (
                 "preprocessor",
-                build_preprocessor()
+                build_preprocessor(excluded_features)
             ),
             (
                 "model",
-                RandomForestClassifier(
-                    **MODEL_PARAMS,
-                    random_state=RANDOM_STATE
-                )
+                CatBoostClassifier(**model_params)
             )
         ]
     )
@@ -146,6 +148,7 @@ def evaluate_model(pipeline: Pipeline, X_test: pd.DataFrame, y_test: pd.Series, 
         "recall": recall_score(y_test, y_pred, zero_division=0),
         "f1": f1_score(y_test, y_pred, zero_division=0),
         "roc_auc": roc_auc_score(y_test, y_proba),
+        "average_precision": average_precision_score(y_test, y_proba),
         "confusion_matrix": confusion_matrix(y_test, y_pred).tolist()
     }
 
@@ -155,9 +158,13 @@ def save_model(pipeline: Pipeline, threshold: float, metrics: dict) -> None:
     """Save the trained model and its metadata."""
 
     model_bundle = {
+        "model_name": MODEL_NAME,
         "pipeline": pipeline,
         "threshold": threshold,
-        "metrics": metrics
+        "metrics": metrics,
+        "features": MODEL_FEATURE_COLUMNS,
+        "excluded_features": EXCLUDED_FEATURES,
+        "model_params": MODEL_PARAMS
     }
 
     MODEL_PATH.parent.mkdir(
@@ -176,15 +183,18 @@ def main() -> None:
 
     X_train, X_test, y_train, y_test = split_data(X, y)
 
-    pipeline = build_pipeline()
+    pipeline = build_pipeline(
+        MODEL_PARAMS,
+        EXCLUDED_FEATURES
+    )
 
-    threshold = select_threshold(
+    threshold = CLASSIFICATION_THRESHOLD
+
+    pipeline = train_model(
         pipeline,
         X_train,
         y_train
     )
-
-    pipeline = train_model(pipeline,X_train,y_train)
 
     metrics = evaluate_model(
         pipeline,
@@ -193,7 +203,8 @@ def main() -> None:
         threshold
     )
 
-    print(f"Best threshold: {threshold:.2f}")
+    print(f"Model: {MODEL_NAME}")
+    print(f"Threshold: {threshold:.2f}")
 
     for name, value in metrics.items():
         print(f"{name}: {value}")

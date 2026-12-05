@@ -1,4 +1,5 @@
 from pathlib import Path
+import json
 
 # Project paths
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -13,8 +14,15 @@ DATA_PATH = (
 MODEL_PATH = (
     BASE_DIR
     / "models"
-    / "churn_random_forest.joblib"
+    / "churn_catboost.joblib"
 )
+
+MODEL_CONFIG_PATH = (
+    BASE_DIR
+    / "reports"
+    / "best_model_config.json"
+)
+
 
 # Dataset configuration
 TARGET_COLUMN = "Churn"
@@ -23,7 +31,7 @@ ID_COLUMN = "customerID"
 # Training configuration
 RANDOM_STATE = 42
 TEST_SIZE = 0.2
-
+CLASSIFICATION_THRESHOLD = 0.33
 
 NUMERIC_FEATURES = [
     "tenure",
@@ -52,9 +60,15 @@ CATEGORICAL_FEATURES = [
 
 FEATURE_COLUMNS = NUMERIC_FEATURES + CATEGORICAL_FEATURES
 
-MODEL_PARAMS = {
-    "n_estimators": 500,
-    "max_depth": 10,
-    "min_samples_leaf": 10,
-    "n_jobs": -1
-}
+with MODEL_CONFIG_PATH.open("r", encoding="utf-8") as file:
+    MODEL_CONFIG = json.load(file)
+
+MODEL_NAME = MODEL_CONFIG["model_name"]
+MODEL_PARAMS = MODEL_CONFIG["model_params"]
+EXCLUDED_FEATURES = MODEL_CONFIG["excluded_features"]
+
+
+MODEL_FEATURE_COLUMNS = [
+    feature for feature in FEATURE_COLUMNS
+    if feature not in EXCLUDED_FEATURES
+]

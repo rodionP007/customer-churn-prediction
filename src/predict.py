@@ -1,17 +1,20 @@
 import pandas as pd
 import joblib
 
-from .config import MODEL_PATH, FEATURE_COLUMNS
+from .config import MODEL_PATH
 
 def load_model() -> dict:
     """Load the trained model bundle."""
 
     return joblib.load(MODEL_PATH)
 
-def validate_features(X: pd.DataFrame) -> None:
+def validate_features(
+    X: pd.DataFrame,
+    required_features: list[str]
+) -> None:
     """Check that all required features are present."""
 
-    missing_features = set(FEATURE_COLUMNS) - set(X.columns)
+    missing_features = set(required_features) - set(X.columns)
 
     if missing_features:
         raise ValueError(
@@ -21,7 +24,7 @@ def validate_features(X: pd.DataFrame) -> None:
 def predict(X: pd.DataFrame, model_bundle: dict) -> pd.DataFrame:
     """Predict customer churn probabilities and classes."""
 
-    validate_features(X)
+    validate_features(X, model_bundle["features"])
 
     pipeline = model_bundle["pipeline"]
     threshold = model_bundle["threshold"]

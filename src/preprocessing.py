@@ -1,6 +1,9 @@
 import pandas as pd
 
-from .config import NUMERIC_FEATURES, CATEGORICAL_FEATURES
+from .config import (
+    NUMERIC_FEATURES,
+    CATEGORICAL_FEATURES
+)
 
 from sklearn.compose import ColumnTransformer
 from sklearn.preprocessing import StandardScaler, OneHotEncoder
@@ -23,15 +26,25 @@ def prepare_features(X: pd.DataFrame) -> pd.DataFrame:
 
     return X
 
-def build_preprocessor() -> ColumnTransformer:
+def build_preprocessor(excluded_features: list[str]) -> ColumnTransformer:
     """Build a preprocessing transformer."""
+
+    numeric_features = [
+        feature for feature in NUMERIC_FEATURES
+        if feature not in excluded_features
+    ]
+
+    categorical_features = [
+        feature for feature in CATEGORICAL_FEATURES
+        if feature not in excluded_features
+    ]
 
     return ColumnTransformer(
         transformers=[
             (
                 "num",
                 StandardScaler(),
-                NUMERIC_FEATURES
+                numeric_features
             ),
             (
                 "cat",
@@ -39,7 +52,7 @@ def build_preprocessor() -> ColumnTransformer:
                     drop="first",
                     handle_unknown="ignore"
                 ),
-                CATEGORICAL_FEATURES
+                categorical_features
             )
         ]
     )
