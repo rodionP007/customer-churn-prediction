@@ -40,3 +40,4 @@ mlflow.db-*
 mlflow_test.py
 minio_test.py
 db_test.py
+test_db.py
