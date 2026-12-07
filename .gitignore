@@ -2,6 +2,9 @@
 .venv/
 __pycache__/
 *.py[cod]
+.env
+.env.*
+!.env.example
 
 # Jupyter
 .ipynb_checkpoints/
@@ -26,3 +29,14 @@ models_backup/
 
 # Model artifacts
 models/*.joblib
+
+# MLflow
+mlruns/
+mlartifacts/
+mlflow.db
+mlflow.db-*
+
+# Temporary scripts
+mlflow_test.py
+minio_test.py
+db_test.py

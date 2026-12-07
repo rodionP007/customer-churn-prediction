@@ -11,3 +11,6 @@ xgboost
 scipy
 statsmodels
 shap
+mlflow
+psycopg2-binary
+boto3

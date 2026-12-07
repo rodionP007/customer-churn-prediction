@@ -8,6 +8,23 @@ from sklearn.model_selection import (
     cross_val_predict
 )
 
+import mlflow
+from time import perf_counter
+
+from src.tracking import (
+    setup_tracking,
+    log_parameters,
+    log_metrics,
+    log_artifact,
+    log_figure
+)
+
+from src.visualization import (
+    plot_roc_curve,
+    plot_precision_recall_curve,
+    plot_confusion_matrix
+)
+
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import FunctionTransformer
 from catboost import CatBoostClassifier
@@ -33,7 +50,8 @@ from .config import (
     MODEL_PARAMS,
     EXCLUDED_FEATURES,
     MODEL_FEATURE_COLUMNS,
-    CLASSIFICATION_THRESHOLD
+    CLASSIFICATION_THRESHOLD,
+    MODEL_CONFIG_PATH
 )
 
 from .preprocessing import (
@@ -152,7 +170,7 @@ def evaluate_model(pipeline: Pipeline, X_test: pd.DataFrame, y_test: pd.Series, 
         "confusion_matrix": confusion_matrix(y_test, y_pred).tolist()
     }
 
-    return metrics
+    return metrics, y_proba, y_pred
 
 def save_model(pipeline: Pipeline, threshold: float, metrics: dict) -> None:
     """Save the trained model and its metadata."""
@@ -179,37 +197,87 @@ def save_model(pipeline: Pipeline, threshold: float, metrics: dict) -> None:
 def main() -> None:
     """Run the full model training workflow."""
 
-    X, y = load_data()
+    setup_tracking()
+    with mlflow.start_run(run_name=MODEL_NAME):
+        log_parameters({
+            "model_name": MODEL_NAME,
+            "threshold": CLASSIFICATION_THRESHOLD,
+            "test_size": TEST_SIZE,
+            "random_state": RANDOM_STATE,
+            "excluded_features": EXCLUDED_FEATURES,
+            **MODEL_PARAMS
+        })
 
-    X_train, X_test, y_train, y_test = split_data(X, y)
+        X, y = load_data()
 
-    pipeline = build_pipeline(
-        MODEL_PARAMS,
-        EXCLUDED_FEATURES
-    )
+        X_train, X_test, y_train, y_test = split_data(X, y)
 
-    threshold = CLASSIFICATION_THRESHOLD
+        log_parameters({
+            "train_size": len(X_train),
+            "test_samples": len(X_test),
+            "n_features": len(MODEL_FEATURE_COLUMNS)
+        })
 
-    pipeline = train_model(
-        pipeline,
-        X_train,
-        y_train
-    )
+        pipeline = build_pipeline(
+            MODEL_PARAMS,
+            EXCLUDED_FEATURES
+        )
 
-    metrics = evaluate_model(
-        pipeline,
-        X_test,
-        y_test,
-        threshold
-    )
+        threshold = CLASSIFICATION_THRESHOLD
 
-    print(f"Model: {MODEL_NAME}")
-    print(f"Threshold: {threshold:.2f}")
+        ######
+        start_time = perf_counter()
 
-    for name, value in metrics.items():
-        print(f"{name}: {value}")
+        pipeline = train_model(
+            pipeline,
+            X_train,
+            y_train
+        )
 
-    save_model(pipeline, threshold, metrics)
+        training_time = perf_counter() - start_time
+        ###########
+
+
+        mlflow.log_metric("training_time", training_time)
+
+
+        metrics, y_proba, y_pred = evaluate_model(
+            pipeline,
+            X_test,
+            y_test,
+            threshold
+        )
+
+        log_metrics(metrics)
+
+        log_figure(
+            plot_roc_curve(y_test, y_proba),
+            "plots/roc_curve.png"
+        )
+
+        log_figure(
+            plot_precision_recall_curve(y_test, y_proba),
+            "plots/precision_recall_curve.png"
+        )
+
+        log_figure(
+            plot_confusion_matrix(y_test, y_pred),
+            "plots/confusion_matrix.png"
+        )
+        print(f"Model: {MODEL_NAME}")
+        print(f"Threshold: {threshold:.2f}")
+
+        for name, value in metrics.items():
+            print(f"{name}: {value}")
+
+        save_model(pipeline, threshold, metrics)
+        log_artifact(MODEL_PATH)
+        log_artifact(MODEL_CONFIG_PATH)
+
+        mlflow.log_dict(
+            {"confusion_matrix": metrics["confusion_matrix"]},
+            "confusion_matrix.json"
+        )
 
 
 if __name__ == "__main__":

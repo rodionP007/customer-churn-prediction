@@ -72,3 +72,7 @@ MODEL_FEATURE_COLUMNS = [
     feature for feature in FEATURE_COLUMNS
     if feature not in EXCLUDED_FEATURES
 ]
+
+# MLflow configuration
+MLFLOW_TRACKING_URI = "http://127.0.0.1:5000"
+MLFLOW_EXPERIMENT_NAME = "customer_churn_prediction"
