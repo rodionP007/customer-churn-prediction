@@ -1,17 +1,14 @@
 import pandas as pd
 import joblib
 
-from .config import MODEL_PATH
 
 def load_model() -> dict:
     """Load the trained model bundle."""
-
+    from .config import MODEL_PATH
+    
     return joblib.load(MODEL_PATH)
 
-def validate_features(
-    X: pd.DataFrame,
-    required_features: list[str]
-) -> None:
+def validate_features(X: pd.DataFrame, required_features: list[str]) -> None:
     """Check that all required features are present."""
 
     missing_features = set(required_features) - set(X.columns)

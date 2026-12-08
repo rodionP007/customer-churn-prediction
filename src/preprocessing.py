@@ -1,10 +1,4 @@
 import pandas as pd
-
-from .config import (
-    NUMERIC_FEATURES,
-    CATEGORICAL_FEATURES
-)
-
 from sklearn.compose import ColumnTransformer
 from sklearn.preprocessing import StandardScaler, OneHotEncoder
 
@@ -28,6 +22,10 @@ def prepare_features(X: pd.DataFrame) -> pd.DataFrame:
 
 def build_preprocessor(excluded_features: list[str]) -> ColumnTransformer:
     """Build a preprocessing transformer."""
+    from .config import (
+        NUMERIC_FEATURES,
+        CATEGORICAL_FEATURES
+    )
 
     numeric_features = [
         feature for feature in NUMERIC_FEATURES

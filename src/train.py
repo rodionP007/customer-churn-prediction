@@ -16,7 +16,8 @@ from src.tracking import (
     log_parameters,
     log_metrics,
     log_artifact,
-    log_figure
+    log_figure,
+    log_model
 )
 
 from src.visualization import (
@@ -194,6 +195,8 @@ def save_model(pipeline: Pipeline, threshold: float, metrics: dict) -> None:
 
     print(f"Model saved to: {MODEL_PATH}")
 
+    return model_bundle
+
 def main() -> None:
     """Run the full model training workflow."""
 
@@ -270,7 +273,14 @@ def main() -> None:
         for name, value in metrics.items():
             print(f"{name}: {value}")
 
-        save_model(pipeline, threshold, metrics)
+        model_bundle = save_model(pipeline, threshold, metrics)
+
+        X_sample = X_train[MODEL_FEATURE_COLUMNS].head(5)
+
+        model_info = log_model(model_bundle, X_sample)
+
+        print(f"Model URI: {model_info.model_uri}")
+
         log_artifact(MODEL_PATH)
         log_artifact(MODEL_CONFIG_PATH)
 
