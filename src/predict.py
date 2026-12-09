@@ -1,12 +1,10 @@
 import pandas as pd
 import joblib
+from pathlib import Path
 
-
-def load_model() -> dict:
+def load_model(model_path: str | Path) -> dict:
     """Load the trained model bundle."""
-    from .config import MODEL_PATH
-    
-    return joblib.load(MODEL_PATH)
+    return joblib.load(model_path)
 
 def validate_features(X: pd.DataFrame, required_features: list[str]) -> None:
     """Check that all required features are present."""

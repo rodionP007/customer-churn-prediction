@@ -52,7 +52,9 @@ from .config import (
     EXCLUDED_FEATURES,
     MODEL_FEATURE_COLUMNS,
     CLASSIFICATION_THRESHOLD,
-    MODEL_CONFIG_PATH
+    MODEL_CONFIG_PATH,
+    NUMERIC_FEATURES,
+    CATEGORICAL_FEATURES
 )
 
 from .preprocessing import (
@@ -102,7 +104,11 @@ def build_pipeline(model_params: dict, excluded_features: list[str]) -> Pipeline
             ),
             (
                 "preprocessor",
-                build_preprocessor(excluded_features)
+                build_preprocessor(
+                    numeric_features=NUMERIC_FEATURES,
+                    categorical_features=CATEGORICAL_FEATURES,
+                    excluded_features=excluded_features
+                )
             ),
             (
                 "model",

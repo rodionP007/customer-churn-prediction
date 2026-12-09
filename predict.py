@@ -3,6 +3,7 @@ import pandas as pd
 
 from src.predict import load_model, predict
 
+from src.config import MODEL_PATH
 
 def main() -> None:
     """Run batch prediction from a CSV file."""
@@ -22,7 +23,7 @@ def main() -> None:
         errors="ignore"
     )
 
-    model_bundle = load_model()
+    model_bundle = load_model(MODEL_PATH)
 
     predictions = predict(X, model_bundle)
 

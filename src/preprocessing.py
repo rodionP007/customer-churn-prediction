@@ -20,20 +20,17 @@ def prepare_features(X: pd.DataFrame) -> pd.DataFrame:
 
     return X
 
-def build_preprocessor(excluded_features: list[str]) -> ColumnTransformer:
+def build_preprocessor(numeric_features: list[str], categorical_features: list[str], excluded_features: list[str]) -> ColumnTransformer:
     """Build a preprocessing transformer."""
-    from .config import (
-        NUMERIC_FEATURES,
-        CATEGORICAL_FEATURES
-    )
+    
 
     numeric_features = [
-        feature for feature in NUMERIC_FEATURES
+        feature for feature in numeric_features
         if feature not in excluded_features
     ]
 
     categorical_features = [
-        feature for feature in CATEGORICAL_FEATURES
+        feature for feature in categorical_features
         if feature not in excluded_features
     ]
 
