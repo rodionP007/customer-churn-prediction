@@ -76,3 +76,6 @@ MODEL_FEATURE_COLUMNS = [
 # MLflow configuration
 MLFLOW_TRACKING_URI = "http://127.0.0.1:5000"
 MLFLOW_EXPERIMENT_NAME = "customer_churn_prediction"
+
+REGISTERED_MODEL_NAME = "customer_churn_model"
+MODEL_ALIAS = "champion"
