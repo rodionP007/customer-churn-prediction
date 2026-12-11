@@ -71,3 +71,9 @@ class CustomerFeatures(BaseModel):
 class PredictionResponse(BaseModel):
     churn_probability: float = Field(ge=0, le=1)
     prediction: Literal[0, 1]
+
+class ModelInfoResponse(BaseModel):
+    name: str
+    version: str
+    run_id: str | None
+    status: str

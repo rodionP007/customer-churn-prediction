@@ -24,9 +24,12 @@ def get_model_version(alias: str = MODEL_ALIAS):
 
     return client.get_model_version_by_alias(name=REGISTERED_MODEL_NAME, alias=alias)
 
-def load_registered_model(alias: str = MODEL_ALIAS):
+def load_registered_model(alias: str = MODEL_ALIAS, version: str | None = None):
     mlflow.set_tracking_uri(MLFLOW_TRACKING_URI)
 
-    model_uri = f"models:/{REGISTERED_MODEL_NAME}@{alias}"
+    if version is not None:
+        model_uri = f"models:/{REGISTERED_MODEL_NAME}/{version}"
+    else:
+        model_uri = f"models:/{REGISTERED_MODEL_NAME}@{alias}"
 
     return mlflow.pyfunc.load_model(model_uri)
