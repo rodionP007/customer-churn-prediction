@@ -1,19 +1,46 @@
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 
 from src.registry import load_registered_model, get_model_version
 from api.schemas import CustomerFeatures, PredictionResponse, ModelInfoResponse, BatchPredictionRequest, BatchPredictionResponse
 
 import pandas as pd
+import logging
+from time import perf_counter
+
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s | %(levelname)s | %(name)s | %(message)s"
+)
+
+logger = logging.getLogger(__name__)
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    logger.info("Starting application")
+
+    start_time = perf_counter()
 
     version = get_model_version()
-    app.state.model = load_registered_model(version=version.version)
 
+    logger.info(
+        "Loading model: %s, version: %s",
+        version.name,
+        version.version
+    )
+
+    app.state.model = load_registered_model(
+        version=version.version
+    )
     app.state.model_version = version
+
+    elapsed_time = perf_counter() - start_time
+
+    logger.info(
+        "Model loaded successfully in %.3f seconds",
+        elapsed_time
+    )
 
     try:
         yield
@@ -21,18 +48,48 @@ async def lifespan(app: FastAPI):
         del app.state.model
         del app.state.model_version
 
+        logger.info("Model released")
+        logger.info("Application stopped")
+
+
 app = FastAPI(lifespan=lifespan)
 
-
 def run_inference(customers: list[CustomerFeatures]) -> list[dict]:
-    data = [customer.model_dump() for customer in customers]
+    
+    start_time = perf_counter()
 
-    X = pd.DataFrame(data)
-    X["TotalCharges"] = X["TotalCharges"].astype(str)
+    logger.info(
+        "Inference started: customers=%d, model_version=%s",
+        len(customers),
+        app.state.model_version.version
+    )
+    
+    try:
 
-    result = app.state.model.predict(X)
+        data = [customer.model_dump() for customer in customers]
 
-    return result.to_dict(orient="records")
+        X = pd.DataFrame(data)
+        X["TotalCharges"] = X["TotalCharges"].astype(str)
+
+        result = app.state.model.predict(X)
+        predictions = result.to_dict(orient="records")
+    except Exception:
+        logger.exception("Inference failed")
+
+        raise HTTPException(
+            status_code=500,
+            detail="Prediction failed"
+        )
+    
+    elapsed_time = perf_counter() - start_time
+
+    logger.info(
+        "Inference completed: customers=%d, duration=%.3f seconds",
+        len(customers),
+        elapsed_time
+    )
+
+    return predictions
 
 
 @app.get("/health")
