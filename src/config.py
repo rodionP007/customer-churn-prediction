@@ -1,6 +1,6 @@
 from pathlib import Path
 import json
-
+import os
 # Project paths
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -74,7 +74,11 @@ MODEL_FEATURE_COLUMNS = [
 ]
 
 # MLflow configuration
-MLFLOW_TRACKING_URI = "http://127.0.0.1:5000"
+MLFLOW_TRACKING_URI = os.getenv(
+    "MLFLOW_TRACKING_URI",
+    "http://127.0.0.1:5000"
+)
+
 MLFLOW_EXPERIMENT_NAME = "customer_churn_prediction"
 
 REGISTERED_MODEL_NAME = "customer_churn_model"

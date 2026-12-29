@@ -39,7 +39,12 @@ services:
       dockerfile: Dockerfile
     image: churn-mlflow:1.0
     container_name: churn-mlflow
-
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
     environment:
       AWS_ACCESS_KEY_ID: ${MINIO_ROOT_USER}
       AWS_SECRET_ACCESS_KEY: ${MINIO_ROOT_PASSWORD}
@@ -51,6 +56,8 @@ services:
       - "0.0.0.0"
       - --port
       - "5000"
+      - --allowed-hosts
+      - "mlflow:5000,localhost:*,127.0.0.1:*"
       - --backend-store-uri
       - postgresql+psycopg2://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
       - --serve-artifacts
@@ -67,7 +74,26 @@ services:
         condition: service_started
 
     restart: unless-stopped
-
+  api:
+    build:
+      context: .
+      dockerfile: docker/api/Dockerfile
+    image: churn-api:1.0
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 90s
+    container_name: churn-api
+    environment:
+      MLFLOW_TRACKING_URI: http://mlflow:5000
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      mlflow:
+        condition: service_healthy
+    restart: unless-stopped
 volumes:
   postgres_data:
   minio_data:

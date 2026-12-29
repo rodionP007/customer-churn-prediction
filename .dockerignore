@@ -1,0 +1,17 @@
+.venv/
+.git/
+.env
+.env.*
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.pytest_cache/
+
+data/
+models/
+notebooks/
+mlruns/
+mlartifacts/
+
+*.db
+*.db-*
