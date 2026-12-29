@@ -3,7 +3,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 
 from src.registry import load_registered_model, get_model_version
-from api.schemas import CustomerFeatures, PredictionResponse, ModelInfoResponse
+from api.schemas import CustomerFeatures, PredictionResponse, ModelInfoResponse, BatchPredictionRequest, BatchPredictionResponse
 
 import pandas as pd
 
@@ -24,20 +24,25 @@ async def lifespan(app: FastAPI):
 app = FastAPI(lifespan=lifespan)
 
 
-@app.get("/health")
-def health():
-    return {"status": "ok"}
+def run_inference(customers: list[CustomerFeatures]) -> list[dict]:
+    data = [customer.model_dump() for customer in customers]
 
-@app.post("/predict", response_model=PredictionResponse)
-def predict(customer: CustomerFeatures):
-    data = customer.model_dump()
-
-    X = pd.DataFrame([data])
+    X = pd.DataFrame(data)
     X["TotalCharges"] = X["TotalCharges"].astype(str)
 
     result = app.state.model.predict(X)
 
-    return result.iloc[0].to_dict()
+    return result.to_dict(orient="records")
+
+
+@app.get("/health")
+def health():
+    return {"status": "ok"}
+
+
+@app.post("/predict", response_model=PredictionResponse)
+def predict(customer: CustomerFeatures):
+    return run_inference([customer])[0]
 
 
 @app.get("/model/info", response_model=ModelInfoResponse)
@@ -49,4 +54,10 @@ def model_info():
         "version": version.version,
         "run_id": version.run_id,
         "status": version.status
+    }
+
+@app.post("/predict/batch", response_model=BatchPredictionResponse)
+def predict_batch(batch: BatchPredictionRequest):
+    return {
+        "predictions": run_inference(batch.customers)
     }

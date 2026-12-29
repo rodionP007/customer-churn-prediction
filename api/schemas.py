@@ -77,3 +77,9 @@ class ModelInfoResponse(BaseModel):
     version: str
     run_id: str | None
     status: str
+
+class BatchPredictionRequest(BaseModel):
+    customers: list[CustomerFeatures] = Field(min_length=1, max_length=1000)
+
+class BatchPredictionResponse(BaseModel):
+    predictions: list[PredictionResponse]
