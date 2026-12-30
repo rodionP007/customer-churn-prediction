@@ -94,9 +94,45 @@ services:
       mlflow:
         condition: service_healthy
     restart: unless-stopped
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    container_name: churn-prometheus
+
+    ports:
+      - "127.0.0.1:9090:9090"
+
+    volumes:
+      - ./docker/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+
+    depends_on:
+      api:
+        condition: service_healthy
+
+    restart: unless-stopped
+  grafana:
+    image: grafana/grafana:12.3.0
+    container_name: churn-grafana
+
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD}
+
+    ports:
+      - "127.0.0.1:3000:3000"
+
+    volumes:
+      - grafana_data:/var/lib/grafana
+
+    depends_on:
+      prometheus:
+        condition: service_started
+
+    restart: unless-stopped
 volumes:
   postgres_data:
   minio_data:
     external: true
     name: minio_data
-
+  prometheus_data:
+  grafana_data:

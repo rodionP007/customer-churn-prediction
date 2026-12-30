@@ -1,6 +1,8 @@
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, HTTPException
+from prometheus_fastapi_instrumentator import Instrumentator
+from api.metrics import PREDICTIONS_TOTAL, INFERENCE_DURATION
 
 from src.registry import load_registered_model, get_model_version
 from api.schemas import CustomerFeatures, PredictionResponse, ModelInfoResponse, BatchPredictionRequest, BatchPredictionResponse
@@ -53,6 +55,7 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(lifespan=lifespan)
+Instrumentator().instrument(app).expose(app)
 
 def run_inference(customers: list[CustomerFeatures]) -> list[dict]:
     
@@ -65,14 +68,20 @@ def run_inference(customers: list[CustomerFeatures]) -> list[dict]:
     )
     
     try:
-
         data = [customer.model_dump() for customer in customers]
 
         X = pd.DataFrame(data)
         X["TotalCharges"] = X["TotalCharges"].astype(str)
 
-        result = app.state.model.predict(X)
+        with INFERENCE_DURATION.time():
+            result = app.state.model.predict(X)
+
         predictions = result.to_dict(orient="records")
+
+        for prediction in predictions:
+            PREDICTIONS_TOTAL.labels(
+                prediction=str(prediction["prediction"])
+            ).inc()
     except Exception:
         logger.exception("Inference failed")
 
