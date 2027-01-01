@@ -1,9 +1,18 @@
 # Customer Churn Prediction
 
-[![CI](https://github.com/rodionP007/customer-churn-prediction/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/rodionP007/customer-churn-prediction/actions/workflows/ci.yml)
-![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB)
-![CatBoost](https://img.shields.io/badge/ML-CatBoost-F2C811)
-![Docker Compose](https://img.shields.io/badge/Infrastructure-Docker%20Compose-2496ED)
+![Python](https://img.shields.io/badge/Python-3.11-3776AB?style=flat-square&logo=python&logoColor=white)
+![Scikit-learn](https://img.shields.io/badge/Scikit--learn-ML-F7931E?style=flat-square&logo=scikitlearn&logoColor=white)
+![CatBoost](https://img.shields.io/badge/CatBoost-ML-FFCC00?style=flat-square)
+![MLflow](https://img.shields.io/badge/MLflow-MLOps-0194E2?style=flat-square&logo=mlflow&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-API-009688?style=flat-square&logo=fastapi&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-4169E1?style=flat-square&logo=postgresql&logoColor=white)
+![MinIO](https://img.shields.io/badge/MinIO-S3-C72E49?style=flat-square)
+![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?style=flat-square&logo=docker&logoColor=white)
+![Prometheus](https://img.shields.io/badge/Prometheus-Monitoring-E6522C?style=flat-square&logo=prometheus&logoColor=white)
+![Grafana](https://img.shields.io/badge/Grafana-Dashboards-F46800?style=flat-square&logo=grafana&logoColor=white)
+![Pytest](https://img.shields.io/badge/Pytest-Testing-0A9EDC?style=flat-square&logo=pytest&logoColor=white)
+
+[![CI](https://github.com/rodionP007/customer-churn-prediction/actions/workflows/ci.yml/badge.svg)](https://github.com/rodionP007/customer-churn-prediction/actions/workflows/ci.yml)
 
 End-to-end ML-проект для прогнозирования оттока клиентов телекоммуникационной компании. Реализован полный цикл от анализа данных и подбора модели до версионирования, предоставления предсказаний через REST API, автоматических тестов и мониторинга сервиса.
 
